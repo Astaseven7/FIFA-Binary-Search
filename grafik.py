@@ -27,7 +27,6 @@ plt.plot(
     label="Rekursif"
 )
 
-# Pengaturan sumbu X
 plt.xscale("log")
 
 plt.xticks(
@@ -37,7 +36,6 @@ plt.xticks(
     fontsize=8
 )
 
-# Pengaturan tampilan
 plt.title("Perbandingan Running Time Binary Search")
 plt.xlabel("Input Size (n) - Log Scale")
 plt.ylabel("Running Time (ns)")
