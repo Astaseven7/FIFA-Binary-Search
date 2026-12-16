@@ -1,4 +1,6 @@
 *.exe
 *.o
 .vscode/
+.venv/
 __pycache__
+git commit -m "Update testing results and running time graph"
