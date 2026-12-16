@@ -32,7 +32,7 @@ void tampilkanMenu(int totalData)
     cout << "Masukkan pilihan: ";
 }
 
-void tampilkanPlayer(const vector<Player>& data, int index)
+void tampilkanPlayer(const vector<Player> &data, int index)
 {
     if (index != -1)
     {
@@ -49,7 +49,47 @@ void tampilkanPlayer(const vector<Player>& data, int index)
     }
 }
 
-void simpanHasil(int n, int F, double timeIteratif, double timeRecursif)
+
+int maksimalIterasi(int n)
+{
+    int maksimum = 0;
+
+    while (n > 0)
+    {
+        n = n / 2;
+        maksimum++;
+    }
+
+    return maksimum;
+}
+
+
+string tentukanCase(int iterasi, int maksimum, int hasil)
+{
+    if (iterasi == 1 && maksimum == 1 && hasil != -1)
+    {
+        return "Best & Worst Case";
+    }
+
+    if (iterasi == 1 && hasil != -1)
+    {
+        return "Best Case";
+    }
+
+    if (iterasi == maksimum)
+    {
+        return "Worst Case";
+    }
+
+    return "Other Case";
+}
+
+
+
+
+void simpanHasil(int n, int F, const string& jenisCase,
+                 double timeIteratif, double timeRecursif,
+                 int iterasiIteratif, int iterasiRecursif)
 {
     ofstream logFile("hasil_pengujian.csv", ios::app);
 
@@ -59,13 +99,17 @@ void simpanHasil(int n, int F, double timeIteratif, double timeRecursif)
 
         if (logFile.tellp() == 0)
         {
-            logFile << "InputSize,TargetID,Iteratif,Rekursif\n";
+            logFile << "InputSize,TargetID,Case,Iteratif,Rekursif,IterasiIteratif,IterasiRekursif\n";
         }
 
-        logFile << n << ","
+        logFile << fixed << setprecision(2)
+                << n << ","
                 << F << ","
+                << jenisCase << ","
                 << timeIteratif << ","
-                << timeRecursif << endl;
+                << timeRecursif << ","
+                << iterasiIteratif << ","
+                << iterasiRecursif << endl;
 
         logFile.close();
 
@@ -83,6 +127,9 @@ void simpanHasil(int n, int F, double timeIteratif, double timeRecursif)
         cout << "Gagal membuka file CSV!" << endl;
     }
 }
+
+
+
 
 void pengujian(const vector<Player>& data, int pilihan)
 {
@@ -106,7 +153,11 @@ void pengujian(const vector<Player>& data, int pilihan)
     vector<Player> dataUji(
         data.begin(), data.begin() + n);
 
-    cout << "Masukkan ID pemain: ";
+    cout << "\nID terkecil : " << dataUji.front().id << endl;
+    cout << "ID tengah   : " << dataUji[(n - 1) / 2].id << endl;
+    cout << "ID terbesar : " << dataUji.back().id << endl;
+
+    cout << "\nMasukkan ID pemain: ";
 
     if (!(cin >> F))
     {
@@ -124,14 +175,20 @@ void pengujian(const vector<Player>& data, int pilihan)
     int resultIteratif = -1;
     int resultRecursif = -1;
 
+    int iterasiIteratif = 0;
+    int iterasiRecursif = 0;
+
     double timeIteratif = 0;
     double timeRecursif = 0;
+
+    int maksimum = maksimalIterasi(n);
 
     if (pilihan == 1 || pilihan == 3)
     {
         auto startIteratif = steady_clock::now();
 
-        resultIteratif = binarySearchIteratif(dataUji, F);
+        resultIteratif = binarySearchIteratif(
+            dataUji, F, iterasiIteratif);
 
         auto stopIteratif = steady_clock::now();
 
@@ -144,7 +201,7 @@ void pengujian(const vector<Player>& data, int pilihan)
         auto startRecursif = steady_clock::now();
 
         resultRecursif = binarySearchRecursif(
-            dataUji, 0, n - 1, F);
+            dataUji, 0, n - 1, F, iterasiRecursif);
 
         auto stopRecursif = steady_clock::now();
 
@@ -152,13 +209,21 @@ void pengujian(const vector<Player>& data, int pilihan)
             stopRecursif - startRecursif).count();
     }
 
+    string jenisCase;
+
     if (pilihan == 2)
     {
         tampilkanPlayer(dataUji, resultRecursif);
+
+        jenisCase = tentukanCase(
+            iterasiRecursif, maksimum, resultRecursif);
     }
     else
     {
         tampilkanPlayer(dataUji, resultIteratif);
+
+        jenisCase = tentukanCase(
+            iterasiIteratif, maksimum, resultIteratif);
     }
 
     cout << fixed << setprecision(2);
@@ -167,35 +232,45 @@ void pengujian(const vector<Player>& data, int pilihan)
     cout << "       HASIL PENGUJIAN BINARY SEARCH" << endl;
     cout << "========================================" << endl;
 
-    cout << "Input Size : " << n << endl;
-    cout << "Target ID  : " << F << endl;
+    cout << "Input Size       : " << n << endl;
+    cout << "Target ID        : " << F << endl;
+    cout << "Case             : " << jenisCase << endl;
+    cout << "Maksimal Iterasi : " << maksimum << endl;
 
     if (pilihan == 1 || pilihan == 3)
     {
-        cout << "Index Iteratif : " << resultIteratif << endl;
-        cout << "Waktu Iteratif : " << timeIteratif << " ns" << endl;
+        cout << "\nIndex Iteratif   : " << resultIteratif << endl;
+        cout << "Waktu Iteratif   : " << timeIteratif << " ns" << endl;
+        cout << "Iterasi Iteratif : " << iterasiIteratif << endl;
     }
 
     if (pilihan == 2 || pilihan == 3)
     {
-        cout << "Index Rekursif : " << resultRecursif << endl;
-        cout << "Waktu Rekursif : " << timeRecursif << " ns" << endl;
+        cout << "\nIndex Rekursif   : " << resultRecursif << endl;
+        cout << "Waktu Rekursif   : " << timeRecursif << " ns" << endl;
+        cout << "Iterasi Rekursif : " << iterasiRecursif << endl;
     }
 
     cout << "========================================" << endl;
 
     if (pilihan == 3)
     {
-        if (resultIteratif != resultRecursif)
+        if (resultIteratif != resultRecursif ||
+            iterasiIteratif != iterasiRecursif)
         {
-            cout << "Hasil pencarian berbeda!" << endl;
+            cout << "Hasil pengujian berbeda!" << endl;
         }
         else
         {
-            simpanHasil(n, F, timeIteratif, timeRecursif);
+            simpanHasil(n, F, jenisCase,
+                        timeIteratif, timeRecursif,
+                        iterasiIteratif, iterasiRecursif);
         }
     }
 }
+
+
+
 
 void tampilkanTabel()
 {
@@ -211,49 +286,57 @@ void tampilkanTabel()
 
     getline(file, line);
 
-    cout << "\n============================================================" << endl;
-    cout << "               TABEL PERBANDINGAN RUNNING TIME" << endl;
-    cout << "============================================================" << endl;
+    cout << "\n" << string(106, '=') << endl;
+    cout << "                       TABEL PERBANDINGAN RUNNING TIME" << endl;
+    cout << string(106, '=') << endl;
 
     cout << left
          << setw(15) << "Input Size"
          << setw(15) << "Target ID"
+         << setw(22) << "Case"
          << setw(15) << "Iteratif (ns)"
          << setw(15) << "Rekursif (ns)"
+         << setw(12) << "Iterasi I"
+         << setw(12) << "Iterasi R"
          << endl;
 
-    cout << "------------------------------------------------------------" << endl;
+    cout << string(106, '-') << endl;
 
     while (getline(file, line))
     {
         stringstream ss(line);
 
-        int n, F;
-        double iteratif, rekursif;
-        char koma1, koma2, koma3;
+        string n, F, jenisCase;
+        string iteratif, rekursif;
+        string iterasiIteratif, iterasiRecursif;
 
-        if (ss >> n >> koma1 >> F
-               >> koma2 >> iteratif
-               >> koma3 >> rekursif
-            && koma1 == ','
-            && koma2 == ','
-            && koma3 == ',')
+        if (getline(ss, n, ',') &&
+            getline(ss, F, ',') &&
+            getline(ss, jenisCase, ',') &&
+            getline(ss, iteratif, ',') &&
+            getline(ss, rekursif, ',') &&
+            getline(ss, iterasiIteratif, ',') &&
+            getline(ss, iterasiRecursif, ','))
         {
-            cout << fixed << setprecision(2);
-
             cout << left
                  << setw(15) << n
                  << setw(15) << F
+                 << setw(22) << jenisCase
                  << setw(15) << iteratif
                  << setw(15) << rekursif
+                 << setw(12) << iterasiIteratif
+                 << setw(12) << iterasiRecursif
                  << endl;
         }
     }
 
-    cout << "============================================================" << endl;
+    cout << string(106, '=') << endl;
 
     file.close();
 }
+
+
+
 
 void tampilkanGrafik()
 {

@@ -3,8 +3,6 @@ import matplotlib.pyplot as plt
 
 data = pd.read_csv("hasil_pengujian.csv")
 
-data = data[data["TargetID"] == -1]
-
 data = data.groupby("InputSize", as_index=False)[
     ["Iteratif", "Rekursif"]
 ].mean()

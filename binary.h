@@ -18,6 +18,6 @@ vector<Player> readData(string nameFile);
 vector<Player> readAllData(string folder);
 
 void sorting(vector<Player>& data);
-int binarySearchIteratif(const vector<Player>& data, int F);
-int binarySearchRecursif(const vector<Player>& data, int low, int high, int F);
+int binarySearchIteratif(const vector<Player>& data, int F, int& iterasi);
+int binarySearchRecursif(const vector<Player>& data, int low, int high, int F, int& iterasi);
 #endif

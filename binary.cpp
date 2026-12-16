@@ -95,41 +95,59 @@ void sorting(vector<Player>& data) {
 
 
 
-int binarySearchIteratif(const vector<Player>& data, int F) {
+int binarySearchIteratif(const vector<Player>& data, int F, int& iterasi)
+{
     int low = 0;
     int high = (int)data.size() - 1;
 
-    while (low <= high) {
+    while (low <= high)
+    {
+        iterasi++;
+
         int mid = low + ((high - low) / 2);
 
-        if (data[mid].id == F) {
+        if (data[mid].id == F)
+        {
             return mid;
-        } 
+        }
 
-        if (data[mid].id < F) {
+        if (data[mid].id < F)
+        {
             low = mid + 1;
-        } else {
+        }
+        else
+        {
             high = mid - 1;
         }
     }
+
     return -1;
 }
 
 
 
-int binarySearchRecursif(const vector<Player>& data, int low, int high, int F) {
-    if (low <= high) {
+int binarySearchRecursif(const vector<Player>& data, int low, int high, int F, int& iterasi)
+{
+    if (low <= high)
+    {
+        iterasi++;
+
         int mid = low + ((high - low) / 2);
 
-        if (data[mid].id == F) {
+        if (data[mid].id == F)
+        {
             return mid;
-        } 
-
-        if (data[mid].id > F) {
-            return binarySearchRecursif(data, low, mid - 1, F);
         }
-        return binarySearchRecursif(data, mid + 1, high, F);
+
+        if (data[mid].id > F)
+        {
+            return binarySearchRecursif(
+                data, low, mid - 1, F, iterasi);
+        }
+        return binarySearchRecursif(
+            data, mid + 1, high, F, iterasi);
     }
+
     return -1;
 }
 
